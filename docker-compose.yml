@@ -1,0 +1,33 @@
+services:
+  docker_proxy:
+    image: tecnativa/docker-socket-proxy
+    privileged: false
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - CONTAINERS=1
+      - POST=0
+      - NETWORKS=0
+      - IMAGES=0
+    networks:
+      - monitoramento
+
+  app:
+    build: .
+    volumes:
+      - .:/var/www/html
+    networks:
+      - monitoramento
+  
+  web:
+    image: nginx:alpine
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+      - ./default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - monitoramento
+
+networks:
+  monitoramento:
